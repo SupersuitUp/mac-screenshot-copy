@@ -1,0 +1,42 @@
+{
+  "name": "@supersuit/screenshot-copy",
+  "version": "0.1.0",
+  "description": "macOS screenshots with dated names (YYYY-MM-DD-HHMMSS), copied to the clipboard automatically, with a toast that shows even in Do Not Disturb.",
+  "type": "module",
+  "bin": {
+    "screenshot-copy": "bin/screenshot-copy.mjs"
+  },
+  "files": [
+    "bin/",
+    "lib/",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "os": [
+    "darwin"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "macos",
+    "screenshot",
+    "clipboard",
+    "rename",
+    "launchd"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/SupersuitUp/screenshot-copy.git"
+  },
+  "homepage": "https://github.com/SupersuitUp/screenshot-copy#readme",
+  "license": "MIT",
+  "author": "Gary Sheng",
+  "publishConfig": {
+    "access": "public"
+  }
+}
