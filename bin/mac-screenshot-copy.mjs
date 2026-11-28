@@ -1,24 +1,24 @@
 #!/usr/bin/env node
-// screenshot-copy: dated screenshot names, auto-copy to the clipboard, and a toast. macOS only.
+// mac-screenshot-copy: dated screenshot names, auto-copy to the clipboard, and a toast. macOS only.
 import { execFileSync, spawnSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, rmSync, writeFileSync, chmodSync } from 'node:fs';
 import { homedir, platform } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const LABEL = 'co.supersuit.screenshot-copy';
+const LABEL = 'co.supersuit.mac-screenshot-copy';
 const PKG = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const HOME = homedir();
-const SUPPORT = join(HOME, 'Library', 'Application Support', 'screenshot-copy');
+const SUPPORT = join(HOME, 'Library', 'Application Support', 'mac-screenshot-copy');
 const PLIST = join(HOME, 'Library', 'LaunchAgents', `${LABEL}.plist`);
-const LOG = join(HOME, 'Library', 'Logs', 'screenshot-copy.log');
+const LOG = join(HOME, 'Library', 'Logs', 'mac-screenshot-copy.log');
 
-const HELP = `screenshot-copy: dated screenshot names, auto-copy to clipboard, and a toast (macOS)
+const HELP = `mac-screenshot-copy: dated screenshot names, auto-copy to clipboard, and a toast (macOS)
 
 Usage:
-  screenshot-copy install [--folder <dir>] [--no-toast] [--keep-thumbnail]
-  screenshot-copy uninstall
-  screenshot-copy status
+  mac-screenshot-copy install [--folder <dir>] [--no-toast] [--keep-thumbnail]
+  mac-screenshot-copy uninstall
+  mac-screenshot-copy status
 Options:
   --folder <dir>     where screenshots are saved (default ~/Screenshots)
   --no-toast         skip the "Copied to clipboard" toast (it needs Xcode command line tools)
@@ -34,7 +34,7 @@ const flag = (n) => args.includes(n);
 const opt = (n) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : undefined; };
 const json = flag('--json');
 const out = (obj, text) => { console.log(json ? JSON.stringify(obj, null, 2) : text); };
-const fail = (msg, code = 1) => { if (json) console.log(JSON.stringify({ ok: false, error: msg })); else console.error(`screenshot-copy: ${msg}`); process.exit(code); };
+const fail = (msg, code = 1) => { if (json) console.log(JSON.stringify({ ok: false, error: msg })); else console.error(`mac-mac-screenshot-copy: ${msg}`); process.exit(code); };
 const sh = (cmd, a) => spawnSync(cmd, a, { encoding: 'utf8' });
 const uid = () => execFileSync('id', ['-u'], { encoding: 'utf8' }).trim();
 const defaults = (...a) => sh('defaults', a);
@@ -80,7 +80,7 @@ if (cmd === 'install') {
   if (b.status !== 0) fail(`launchctl could not load the watcher: ${b.stderr.trim()}`);
   sh('killall', ['SystemUIServer']);
   out({ ok: true, folder, toast: !!toast, log: LOG },
-    `Installed. Screenshots now save to ${folder}, get dated names, and copy to your clipboard (${toastNote}).\nUndo with: screenshot-copy uninstall`);
+    `Installed. Screenshots now save to ${folder}, get dated names, and copy to your clipboard (${toastNote}).\nUndo with: mac-screenshot-copy uninstall`);
 } else if (cmd === 'uninstall') {
   sh('launchctl', ['bootout', `gui/${uid()}/${LABEL}`]);
   rmSync(PLIST, { force: true }); rmSync(SUPPORT, { recursive: true, force: true });
@@ -93,7 +93,7 @@ if (cmd === 'install') {
   const folder = defaults('read', 'com.apple.screencapture', 'location').stdout.trim() || join(HOME, 'Desktop');
   const toast = existsSync(join(SUPPORT, 'toast'));
   out({ ok: true, installed: loaded, folder, toast, log: LOG },
-    loaded ? `Installed. Folder: ${folder}. Toast: ${toast ? 'on' : 'off'}. Errors log: ${LOG}` : 'Not installed. Run: screenshot-copy install');
+    loaded ? `Installed. Folder: ${folder}. Toast: ${toast ? 'on' : 'off'}. Errors log: ${LOG}` : 'Not installed. Run: mac-screenshot-copy install');
 } else {
-  fail(`unknown command "${cmd}"; see screenshot-copy --help`, 2);
+  fail(`unknown command "${cmd}"; see mac-screenshot-copy --help`, 2);
 }

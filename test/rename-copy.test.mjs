@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const script = join(root, 'lib', 'rename-copy.sh');
-const cli = join(root, 'bin', 'screenshot-copy.mjs');
+const cli = join(root, 'bin', 'mac-screenshot-copy.mjs');
 
 test('renames screenshots to dated names, de-duplicates, leaves other files alone', () => {
   const d = mkdtempSync(join(tmpdir(), 'sc-'));
@@ -28,7 +28,7 @@ test('rename script refuses without a folder', () => {
 });
 
 test('cli prints help and refuses unknown commands', () => {
-  assert.match(execFileSync('node', [cli, '--help'], { encoding: 'utf8' }), /screenshot-copy install/);
+  assert.match(execFileSync('node', [cli, '--help'], { encoding: 'utf8' }), /mac-screenshot-copy install/);
   assert.equal(spawnSync('node', [cli, 'bogus']).status, 2);
 });
 
