@@ -45,7 +45,7 @@ permissions:
 
 jobs:
   publish:
-    runs-on: ubuntu-latest
+    runs-on: macos-latest  # the tool and its tests are macOS only (BSD stat, launchd)
     # npm checks the environment claim inside the OIDC token, so a record that NAMES an
     # environment the job does not declare fails as ENEEDAUTH, with nothing said about
     # environments. This package's record names none: it is created with
