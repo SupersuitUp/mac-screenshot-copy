@@ -34,7 +34,7 @@ const flag = (n) => args.includes(n);
 const opt = (n) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : undefined; };
 const json = flag('--json');
 const out = (obj, text) => { console.log(json ? JSON.stringify(obj, null, 2) : text); };
-const fail = (msg, code = 1) => { if (json) console.log(JSON.stringify({ ok: false, error: msg })); else console.error(`mac-mac-screenshot-copy: ${msg}`); process.exit(code); };
+const fail = (msg, code = 1) => { if (json) console.log(JSON.stringify({ ok: false, error: msg })); else console.error(`mac-screenshot-copy: ${msg}`); process.exit(code); };
 const sh = (cmd, a) => spawnSync(cmd, a, { encoding: 'utf8' });
 const uid = () => execFileSync('id', ['-u'], { encoding: 'utf8' }).trim();
 const defaults = (...a) => sh('defaults', a);
@@ -43,15 +43,21 @@ const cmd = args.find((a) => !a.startsWith('-') && a !== opt('--folder'));
 if (!cmd || flag('-h') || flag('--help')) { console.log(HELP); process.exit(cmd || flag('-h') || flag('--help') ? 0 : 2); }
 if (platform() !== 'darwin') fail('this tool works on macOS only', 3);
 
-function plist(script, folder, toast) {
+// With the watcher binary, launchd just keeps it alive (instant, nothing missed). Without Xcode
+// command line tools there is no binary, so fall back to launchd's WatchPaths (slower, can lag).
+function plist(script, folder, toast, watcher) {
   const x = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
-  const argv = ['/bin/bash', script, folder, ...(toast ? [toast] : [])].map((s) => `<string>${x(s)}</string>`).join('');
+  const argv = (watcher ? [watcher, folder, script] : ['/bin/bash', script, folder]).concat(toast ? [toast] : [])
+    .map((s) => `<string>${x(s)}</string>`).join('');
+  const trigger = watcher
+    ? '<key>RunAtLoad</key><true/>\n  <key>KeepAlive</key><true/>'
+    : `<key>WatchPaths</key><array><string>${x(folder)}</string></array>\n  <key>ThrottleInterval</key><integer>1</integer>`;
   return `<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
   <key>Label</key><string>${LABEL}</string>
   <key>ProgramArguments</key><array>${argv}</array>
-  <key>WatchPaths</key><array><string>${x(folder)}</string></array>
+  ${trigger}
   <key>StandardErrorPath</key><string>${x(LOG)}</string>
 </dict></plist>
 `;
@@ -72,15 +78,20 @@ if (cmd === 'install') {
     if (r.status === 0) { toast = bin; toastNote = 'toast on'; }
     else toastNote = 'toast off: could not build it (install Xcode command line tools with `xcode-select --install`, then run install again)';
   }
+  const watcherBin = join(SUPPORT, 'watch');
+  const w = sh('swiftc', ['-O', '-o', watcherBin, join(PKG, 'lib', 'watch.swift')]);
+  const watcher = w.status === 0 ? watcherBin : null;
   defaults('write', 'com.apple.screencapture', 'location', folder);
+  // A clipboard-only target never writes a file, so there would be nothing to watch.
+  defaults('write', 'com.apple.screencapture', 'target', 'file');
   if (!flag('--keep-thumbnail')) defaults('write', 'com.apple.screencapture', 'show-thumbnail', '-bool', 'false');
-  writeFileSync(PLIST, plist(script, folder, toast));
+  writeFileSync(PLIST, plist(script, folder, toast, watcher));
   sh('launchctl', ['bootout', `gui/${uid()}/${LABEL}`]);
   const b = sh('launchctl', ['bootstrap', `gui/${uid()}`, PLIST]);
   if (b.status !== 0) fail(`launchctl could not load the watcher: ${b.stderr.trim()}`);
   sh('killall', ['SystemUIServer']);
-  out({ ok: true, folder, toast: !!toast, log: LOG },
-    `Installed. Screenshots now save to ${folder}, get dated names, and copy to your clipboard (${toastNote}).\nUndo with: mac-screenshot-copy uninstall`);
+  out({ ok: true, folder, toast: !!toast, watcher: !!watcher, log: LOG },
+    `Installed. Screenshots now save to ${folder}, get dated names, and copy to your clipboard (${toastNote}${watcher ? '' : '; instant watcher off, so copies can lag: install Xcode command line tools and run install again'}).\nUndo with: mac-screenshot-copy uninstall`);
 } else if (cmd === 'uninstall') {
   sh('launchctl', ['bootout', `gui/${uid()}/${LABEL}`]);
   rmSync(PLIST, { force: true }); rmSync(SUPPORT, { recursive: true, force: true });

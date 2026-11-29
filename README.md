@@ -19,7 +19,7 @@ Needs macOS and Node 18 or later.
 npx @supersuit/mac-screenshot-copy install
 ```
 
-The toast is built on your Mac with Swift. If you do not have Xcode command line tools, the install still works without the toast and tells you how to add it (`xcode-select --install`).
+The toast and the folder watcher are built on your Mac with Swift. If you do not have Xcode command line tools, the install still works without the toast, falls back to a slower folder watch, and tells you how to add them (`xcode-select --install`).
 
 ## What install changes
 
