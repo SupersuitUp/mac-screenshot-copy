@@ -1,6 +1,6 @@
 {
   "name": "@supersuit/mac-screenshot-copy",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "macOS screenshots with dated names (YYYY-MM-DD-HHMMSS), copied to the clipboard automatically, with a toast that shows even in Do Not Disturb.",
   "type": "module",
   "bin": {
